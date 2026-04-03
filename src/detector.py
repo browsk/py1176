@@ -39,7 +39,15 @@ def ac_coupling_coeffs(fc: float, srate: float) -> tuple[np.ndarray, np.ndarray]
     Returns:
         Tuple (b, a) of filter coefficient arrays suitable for
         ``scipy.signal.lfilter`` or ``scipy.signal.sosfilt``.
+    
+    Raises:
+        ValueError: If fc is not positive or srate is not positive.
     """
+    if fc <= 0:
+        raise ValueError(f"Corner frequency must be positive, got {fc}")
+    if srate <= 0:
+        raise ValueError(f"Sample rate must be positive, got {srate}")
+    
     b, a = signal.butter(1, fc / (srate / 2.0), btype="high")
     return b, a
 
@@ -111,7 +119,21 @@ def envelope_follower(
 
     Returns:
         Envelope signal, same shape as *x*.
+    
+    Raises:
+        ValueError: If any time constant is not positive or srate is not positive.
+        TypeError: If x is not a numpy array.
     """
+    # Input validation
+    if not isinstance(x, np.ndarray):
+        raise TypeError(f"x must be a numpy array, got {type(x)}")
+    if tau_attack <= 0:
+        raise ValueError(f"Attack time constant must be positive, got {tau_attack}")
+    if tau_release <= 0:
+        raise ValueError(f"Release time constant must be positive, got {tau_release}")
+    if srate <= 0:
+        raise ValueError(f"Sample rate must be positive, got {srate}")
+    
     coeff_a = np.exp(-1.0 / (tau_attack * srate))
     coeff_r = np.exp(-1.0 / (tau_release * srate))
 

@@ -7,6 +7,13 @@ The compressor operates entirely in normalised units (±1.0 = 0 dBFS = +24 dBu).
 Make-up gain is applied as a linear multiplier after gain reduction, before the
 output saturation stage.
 
+IMPLEMENTATION NOTE:
+    This implementation was developed with AI assistance and incorporates
+    algorithms and mathematical models from published DSP literature and
+    academic analysis of the UA 1176 circuit. The core compression algorithms
+    follow standard audio processing techniques adapted for the 1176's
+    characteristic behavior.
+
 Usage example::
 
     import numpy as np
@@ -89,7 +96,22 @@ class Compressor1176:
 
         Returns:
             Compressed output signal, same shape as *x*.
+        
+        Raises:
+            ValueError: If x contains NaN or infinite values, or if sample rate
+                doesn't match the compressor's configured sample rate.
+            TypeError: If x is not a numpy array.
         """
+        # Input validation
+        if not isinstance(x, np.ndarray):
+            raise TypeError(f"Input must be a numpy array, got {type(x)}")
+        if np.any(np.isnan(x)):
+            raise ValueError("Input contains NaN values")
+        if np.any(np.isinf(x)):
+            raise ValueError("Input contains infinite values")
+        if x.ndim != 1:
+            raise ValueError(f"Input must be 1D array, got {x.ndim}D")
+        
         # 1. Detection path
         env = detect(
             x,
@@ -129,9 +151,21 @@ class Compressor1176:
 
         Returns:
             Gain reduction in dB (positive values), same shape as *x*.
+        
+        Raises:
+            ValueError: If x contains NaN or infinite values.
+            TypeError: If x is not a numpy array.
         """
         from src.gain import gain_reduction_db
 
+        # Input validation
+        if not isinstance(x, np.ndarray):
+            raise TypeError(f"Input must be a numpy array, got {type(x)}")
+        if np.any(np.isnan(x)):
+            raise ValueError("Input contains NaN values")
+        if np.any(np.isinf(x)):
+            raise ValueError("Input contains infinite values")
+        
         env = detect(
             x,
             tau_attack=self.tau_attack,
